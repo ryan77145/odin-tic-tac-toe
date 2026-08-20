@@ -1,0 +1,15 @@
+.gameBoard {
+    width: 602px;
+    height: 602px;
+    margin: 50px auto;
+    display: grid;
+    grid-template-rows: 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
+}
+
+.squares {
+    width: 200px;
+    height: 200px;
+    border: 1px solid black;
+    background-color: aqua;
+}
