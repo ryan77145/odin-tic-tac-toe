@@ -1,4 +1,4 @@
-const gameBoard = (() => {
+const gameFlow = (() => {
   const pvp = document.createElement("button");
   const pvcpu = document.createElement("button");
   const playerChoice = document.createElement("div");
@@ -11,16 +11,22 @@ const gameBoard = (() => {
   let playervCPU;
   let playerLocation;
   let isPlayer1Turn = true;
+  let result;
+  let winner = "";
+  let gameOver = false;
   const playerTwoName = document.createElement("input");
   const playerName = document.createElement("input");
   const submitButton = document.createElement("button");
   const cpuSubmitButton = document.createElement("button");
   const clickSound = new Audio("./assets/glitchSound.mp3");
-  const winningContainer = document.createElement("div");
+  const resultsContainer = document.createElement("div");
   const winningPara = document.createElement("p");
+  const winningPlayerMessage = document.createElement("p");
+  const restartBtn = document.createElement("button");
 
-  winningContainer.setAttribute("class", "winningMessage");
+  resultsContainer.setAttribute("class", "resultsMessage");
   winningPara.setAttribute("class", "winningPara");
+  winningPlayerMessage.setAttribute("class", "winPlayMess");
   modalContainer.setAttribute("class", "container");
   playerChoicePara.setAttribute("class", "playchoicePara");
   pvp.setAttribute("class", "pvp");
@@ -29,6 +35,7 @@ const gameBoard = (() => {
   gameDiv.setAttribute("class", "gameBoard");
   submitButton.setAttribute("class", "submitNames");
   cpuSubmitButton.setAttribute("class", "cpuSubmit");
+  restartBtn.setAttribute("class", "restart");
 
   playerOneName.setAttribute("class", "p1Name");
   playerOneName.type = "text";
@@ -44,7 +51,7 @@ const gameBoard = (() => {
 
   playerChoice.textContent =
     "Let's Play Tic-Tac-Toe! Choose your play style below!";
-  winningPara.textContent = "We have a winner!";
+  winningPara.textContent = "Results!";
   modalContainer.appendChild(pvp);
   modalContainer.appendChild(pvcpu);
   playerChoice.appendChild(modalContainer);
@@ -55,13 +62,16 @@ const gameBoard = (() => {
   modalContainer.appendChild(submitButton);
   modalContainer.appendChild(playerName);
   modalContainer.appendChild(cpuSubmitButton);
-  document.body.appendChild(winningContainer);
-  winningContainer.appendChild(winningPara);
+  document.body.appendChild(resultsContainer);
+  resultsContainer.appendChild(winningPara);
+  resultsContainer.appendChild(winningPlayerMessage);
+  resultsContainer.appendChild(restartBtn);
 
   pvp.textContent = "2 Player";
   pvcpu.textContent = "Vs CPU";
   submitButton.textContent = "Start!";
   cpuSubmitButton.textContent = "Start!";
+  restartBtn.textContent = "Play Again!";
 
   function playAudio() {
     document.addEventListener("click", () => {
@@ -96,13 +106,17 @@ const gameBoard = (() => {
 
   function beginGame() {
     submitButton.addEventListener("click", () => {
-      playerChoice.classList.toggle("active");
-      playerOne = document.querySelector(".p1Name").value;
-      playerTwo = document.querySelector(".p2Name").value;
+      if (playerOneName.value !== "" && playerTwoName.value !== "") {
+        playerChoice.classList.toggle("active");
+        playerOne = document.querySelector(".p1Name").value;
+        playerTwo = document.querySelector(".p2Name").value;
+      }
     });
     cpuSubmitButton.addEventListener("click", () => {
-      playerChoice.classList.toggle("active");
-      playervCPU = document.querySelector(".pName").value;
+      if (playerName.value !== "") {
+        playerChoice.classList.toggle("active");
+        playervCPU = document.querySelector(".pName").value;
+      }
     });
   }
 
@@ -111,34 +125,103 @@ const gameBoard = (() => {
     for (let i = 0; i < squares.length; i++) {
       squares[i].addEventListener("click", () => {
         playerLocation = squares[i];
-        if (isPlayer1Turn === true) {
-          playerLocation.textContent = "x";
-        }
-        if (isPlayer1Turn === false) {
-          playerLocation.textContent = "o";
+        if (playerLocation.textContent === "") {
+          if (isPlayer1Turn === true) {
+            playerLocation.textContent = "x";
+          }
+          if (isPlayer1Turn === false) {
+            playerLocation.textContent = "o";
+          }
+          isPlayer1Turn = !isPlayer1Turn;
+          gameEnd();
         }
       });
     }
   }
 
-  function findWinner() {}
+  function getCPUInput() {
+    const squares = document.querySelectorAll(".squares");
+    let randomInput = Math.floor(Math.random() * (8 - 0 + 1)) + 0;
+    while (squares[randomInput].textContent !== "") {
+      randomInput = Math.floor(Math.random() * (8 - 0 + 1)) + 0;
+    }
+    let cpuLocation = squares[randomInput];
 
-  function winningMessage() {
-    let winner = findWinner();
-    
-    if (playerOne === winner) {
-      return `${playerOne} Wins!`;
-    } else if (playerTwo === winner) {
-      return `${playerTwo} Wins!`;
+    if (isPlayer1Turn === false) {
+      cpuLocation.textContent = "o";
+      isPlayer1Turn = !isPlayer1Turn;
+    }
+  }
+
+  function findWinner() {
+    const squares = document.querySelectorAll(".squares");
+    const winningCombination = [
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6],
+    ];
+    for (winSet of winningCombination) {
+      if (
+        squares[winSet[0]].textContent === squares[winSet[1]].textContent &&
+        squares[winSet[1]].textContent === squares[winSet[2]].textContent &&
+        squares[winSet[0]].textContent !== ""
+      ) {
+        winner = squares[winSet[0]].textContent;
+      }
+    }
+    return winner;
+  }
+
+  function findTie() {
+    let tie = true;
+    const squares = document.querySelectorAll(".squares");
+    for (let i = 0; i < squares.length; i++) {
+      if (squares[i].textContent === "") {
+        tie = false;
+      }
+    }
+    return tie;
+  }
+
+  function gameEnd() {
+    if (findWinner() || findTie()) {
+      gameOver = true;
+      resultsContainer.classList.toggle("active");
+    }
+    resultsMessage();
+  }
+
+  function restartGame() {
+    restartBtn.addEventListener("click", () => {
+      window.location.reload();
+    });
+  }
+
+  function resultsMessage() {
+    if (winner || findTie()) {
+      if ("x" === winner) {
+        result = `${playerOne} Wins!`;
+      } else if ("o" === winner) {
+        result = `${playerTwo} Wins!`;
+      } else if (findTie()) {
+        result = `Looks like it's a tie. Restart?`;
+      }
+      winningPlayerMessage.textContent = result;
     }
   }
 
   playAudio();
   renderBoard();
   getUserInput();
+  getCPUInput();
   setPlayerName();
   beginGame();
-  winningMessage();
+  restartGame();
 
   return {
     renderBoard,
@@ -146,41 +229,6 @@ const gameBoard = (() => {
     setPlayerName,
     beginGame,
     findWinner,
-    winningMessage,
+    resultsMessage,
   };
 })();
-
-/*const gameFlow = (() => {
-  function createGameFlow() {
-    let gameflow = {};
-    let isPlayer1Turn = true;
-    let index = 0;
-    let playersArr = createPlayers().players;
-
-    while (gameBoard.findWinner() === "No Winner") {
-      if (isPlayer1Turn === true) {
-        playerLocation.textContent = "x";
-      } else if (isPlayer1Turn === false) {
-        playerLocation.textContent = "o";
-      }
-      gameBoard.getUserInput();
-      isPlayer1Turn = !isPlayer1Turn;
-      index++;
-    }
-
-    let winner = gameBoard.findWinner();
-
-    for (player of playersArr) {
-      if (player.assignedMark === winner) {
-        return player.name + " wins!";
-      }
-    }
-
-    return { gameflow };
-  }
-
-  createGameFlow();
-
-  return createGameFlow();
-})();
-*/

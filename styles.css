@@ -17,17 +17,21 @@ button:hover {
   grid-template-rows: 1fr 1fr 1fr;
   grid-template-columns: 1fr 1fr 1fr;
   display: grid;
+  caret-color: transparent;
 }
 
-/*.gameBoard.active {
-    display: grid;
-}*/
+.gameBoard.active {
+  display: grid;
+}
 
 .squares {
   width: 200px;
   height: 200px;
   border: 1px solid white;
   cursor: pointer;
+  text-align: center;
+  font-size: 150px;
+  caret-color: transparent;
 }
 
 h1 {
@@ -49,13 +53,15 @@ body {
   height: 300px;
   width: 300px;
   position: absolute;
-  top: 25%;
-  left: 25%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   background-color: black;
   font-family: inherit;
   text-align: center;
   padding: 20px;
   font-size: larger;
+  letter-spacing: 3px;
 }
 
 .playerChoice.active {
@@ -75,11 +81,18 @@ body {
   margin-top: 50px;
 }
 
-.submitNames {
+.submitNames,
+.restart {
   width: 70px;
-  height: 20px;
+  height: 30px;
   display: block;
   margin: 10px auto;
+  padding: 5px;
+  text-align: center;
+}
+
+.restart {
+  width: 100px;
 }
 
 .p1Name,
@@ -90,6 +103,7 @@ body {
   display: none;
   margin: 10px auto;
 }
+
 .p1Name.active,
 .p2Name.active,
 .pName.active,
@@ -98,27 +112,34 @@ body {
   display: block;
 }
 
-.winningMessage {
+.resultsMessage {
   border: 5px solid white;
   height: 300px;
   width: 300px;
   position: absolute;
-  top: 25%;
-  left: 25%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   background-color: black;
   font-family: inherit;
   text-align: center;
   padding: 20px;
   font-size: larger;
   display: none;
+  letter-spacing: 7px;
 }
 
-.winningMessage.active {
-    display: block;
+.resultsMessage.active {
+  display: block;
 }
 
-.winningPara {
-    animation: flashingText 0.3s 3;
+.winningPara,
+.winPlayMess {
+  animation: flashingText 0.3s 3;
+}
+
+.winPlayMess {
+  margin-top: 50px;
 }
 
 @keyframes flashingText {
