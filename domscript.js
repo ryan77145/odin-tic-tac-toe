@@ -14,6 +14,7 @@ const gameFlow = (() => {
   let result;
   let winner = "";
   let gameOver = false;
+  let vsCPU = false;
   const playerTwoName = document.createElement("input");
   const playerName = document.createElement("input");
   const submitButton = document.createElement("button");
@@ -114,6 +115,7 @@ const gameFlow = (() => {
     });
     cpuSubmitButton.addEventListener("click", () => {
       if (playerName.value !== "") {
+        vsCPU = true;
         playerChoice.classList.toggle("active");
         playervCPU = document.querySelector(".pName").value;
       }
@@ -133,6 +135,7 @@ const gameFlow = (() => {
             playerLocation.textContent = "o";
           }
           isPlayer1Turn = !isPlayer1Turn;
+          getCPUInput();
           gameEnd();
         }
       });
@@ -141,6 +144,7 @@ const gameFlow = (() => {
 
   function getCPUInput() {
     const squares = document.querySelectorAll(".squares");
+    if (vsCPU === true) {
     let randomInput = Math.floor(Math.random() * (8 - 0 + 1)) + 0;
     while (squares[randomInput].textContent !== "") {
       randomInput = Math.floor(Math.random() * (8 - 0 + 1)) + 0;
@@ -152,6 +156,7 @@ const gameFlow = (() => {
       isPlayer1Turn = !isPlayer1Turn;
     }
   }
+}
 
   function findWinner() {
     const squares = document.querySelectorAll(".squares");
@@ -206,10 +211,15 @@ const gameFlow = (() => {
     if (winner || findTie()) {
       if ("x" === winner) {
         result = `${playerOne} Wins!`;
-      } else if ("o" === winner) {
+      } else if ("o" === winner && vsCPU === false) {
         result = `${playerTwo} Wins!`;
       } else if (findTie()) {
         result = `Looks like it's a tie. Restart?`;
+      }
+       if ("o" === winner && vsCPU === true) {
+        result = `Computer Wins!`;
+      } else if ("x" === winner && vsCPU === true) {
+        result = `${playervCPU} Wins!`;
       }
       winningPlayerMessage.textContent = result;
     }
